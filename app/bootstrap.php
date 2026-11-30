@@ -53,6 +53,10 @@ $environment = [
     'google_site_verification' => getenv('GOOGLE_SITE_VERIFICATION') ?: ($fileEnvironment['google_site_verification'] ?? ''),
     // Self-service site data. Must be outside the web root; SiteStore refuses otherwise.
     'data_dir' => getenv('PLES_DATA_DIR') ?: ($fileEnvironment['data_dir'] ?? '') ?: dirname(APP_PATH) . '/storage',
+    // Uploaded images. Must be inside the directory the web server actually serves, which
+    // on Hostinger is public_html rather than the repo's public/.
+    'uploads_dir' => getenv('PLES_UPLOADS_DIR') ?: ($fileEnvironment['uploads_dir'] ?? '')
+        ?: (($_SERVER['DOCUMENT_ROOT'] ?? '') !== '' ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') : dirname(APP_PATH) . '/public') . '/uploads',
 ];
 
 // A self-service domain has no default_url in artists.php, so its canonical URL comes

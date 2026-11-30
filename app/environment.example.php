@@ -10,4 +10,7 @@ return [
     // Self-service data (draft, published, history). Absolute path outside public_html,
     // e.g. /home/<user>/domains/<subdomain>/ples-data. Empty uses <repo>/storage.
     'data_dir' => '',
+    // Uploaded images, inside the served web root. Empty uses <document root>/uploads,
+    // which is public_html/uploads on Hostinger. Never rsync with --delete over it.
+    'uploads_dir' => '',
 ];

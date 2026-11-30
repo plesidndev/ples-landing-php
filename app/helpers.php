@@ -55,8 +55,19 @@ function asset_url(string $path): string
     return $version > 0 ? $path . '?v=' . $version : $path;
 }
 
+/**
+ * Maps a URL path to a file. /uploads/ is its own directory because on Hostinger the
+ * web root (public_html) is a copy of public/, and uploads must live in the copy that
+ * is actually served.
+ */
 function public_path(string $path): string
 {
+    global $environment;
+
+    if (str_starts_with($path, '/uploads/') && ($environment['uploads_dir'] ?? '') !== '') {
+        return rtrim($environment['uploads_dir'], '/') . substr($path, strlen('/uploads'));
+    }
+
     return dirname(APP_PATH) . '/public' . $path;
 }
 
@@ -160,4 +171,12 @@ function site_store(): SiteStore
         public_path(''),
         (string) ($_SERVER['DOCUMENT_ROOT'] ?? ''),
     ]);
+}
+
+function image_uploader(): ImageUploader
+{
+    global $environment;
+    static $uploader = null;
+
+    return $uploader ??= new ImageUploader($environment['uploads_dir']);
 }

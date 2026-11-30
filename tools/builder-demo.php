@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /**
  * Fills the local self-service store with a sample page, for working on the builder
- * before the admin exists. Copies NYAM NYAM CHEESE images into public/uploads/demo-*.
+ * before the admin exists. NYAM NYAM CHEESE images go through ImageUploader exactly
+ * as an artist's upload would, into public/uploads/.
  *
  *   php tools/builder-demo.php [glass|solid|light]
  *   ./run.sh builder
@@ -21,27 +22,23 @@ require APP_PATH . '/helpers.php';
 require APP_PATH . '/SiteStore.php';
 require APP_PATH . '/builder/site.php';
 
-$environment = ['data_dir' => getenv('PLES_DATA_DIR') ?: APP_PATH . '/../storage'];
+$environment = [
+    'data_dir' => getenv('PLES_DATA_DIR') ?: dirname(APP_PATH) . '/storage',
+    'uploads_dir' => getenv('PLES_UPLOADS_DIR') ?: dirname(APP_PATH) . '/public/uploads',
+];
 $preset = $argv[1] ?? 'glass';
 
-$uploads = public_path('/uploads');
-is_dir($uploads) || mkdir($uploads, 0755, true);
-$copies = [
-    'demo-hero.jpg' => '/images/nyamnyamcheese/hero.jpg',
-    'demo-wordmark.png' => '/images/nyamnyamcheese/wordmark.png',
-    'demo-background.jpg' => '/images/nyamnyamcheese/background.jpg',
-];
-foreach (glob(public_path('/images/nyamnyamcheese/photo-*.png')) ?: [] as $i => $photo) {
-    $copies['demo-photo-' . ($i + 1) . '.png'] = substr($photo, strlen(public_path('')));
-}
-foreach ($copies as $target => $source) {
-    copy(public_path($source), $uploads . '/' . $target);
-}
+$upload = static fn (string $source): string => image_uploader()->store(public_path($source))['src'];
+$hero = $upload('/images/nyamnyamcheese/hero.jpg');
+$wordmark = $upload('/images/nyamnyamcheese/wordmark.png');
+$background = $upload('/images/nyamnyamcheese/background.jpg');
+$photos = array_map(static fn (string $file): string => $upload(substr($file, strlen(public_path('')))),
+    glob(public_path('/images/nyamnyamcheese/photo-*.png')) ?: []);
 
 $doc = [
     'profile' => ['name' => 'NYAM NYAM CHEESE', 'release' => 'Demo Release', 'description' => 'Halaman contoh self-service Ples+ Connect.', 'genre' => 'Rock'],
-    'hero' => ['image' => '/uploads/demo-hero.jpg', 'image_alt' => 'Band berdiri di gudang', 'focus' => 'bottom', 'wordmark' => $preset === 'glass' ? '/uploads/demo-wordmark.png' : ''],
-    'theme' => ['preset' => $preset, 'background_color' => '', 'background_image' => $preset === 'glass' ? '/uploads/demo-background.jpg' : ''],
+    'hero' => ['image' => $hero, 'image_alt' => 'Band berdiri di gudang', 'focus' => 'bottom', 'wordmark' => $preset === 'glass' ? $wordmark : ''],
+    'theme' => ['preset' => $preset, 'background_color' => '', 'background_image' => $preset === 'glass' ? $background : ''],
     'blocks' => [
         ['type' => 'release', 'props' => ['title' => 'Demo Release', 'date' => '2026-12-01']],
         ['type' => 'video', 'props' => ['youtube' => 'https://www.youtube.com/watch?v=55aHwmwNxTU', 'title' => 'NYAM NYAM CHEESE — Demo']],
@@ -50,10 +47,7 @@ $doc = [
             'apple-music' => ['href' => 'https://music.apple.com/id/album/demo', 'active' => true],
         ]]],
         ['type' => 'text', 'props' => ['heading' => 'Tentang', 'body' => "Paragraf pertama.\nBaris kedua 🎸\n\nParagraf kedua."]],
-        ['type' => 'gallery', 'props' => ['photos' => array_map(
-            static fn (string $name): array => ['image' => '/uploads/' . $name, 'alt' => 'Foto band'],
-            array_values(array_filter(array_keys($copies), static fn (string $n): bool => str_starts_with($n, 'demo-photo-'))),
-        )]],
+        ['type' => 'gallery', 'props' => ['photos' => array_map(static fn (string $src): array => ['image' => $src, 'alt' => 'Foto band'], $photos)]],
     ],
 ];
 
@@ -68,4 +62,11 @@ if ($errors !== []) {
 $store = site_store();
 $store->saveDraft($site);
 $store->publish();
+
+// Each run uploads fresh copies; drop the ones no document refers to any more.
+$referenced = [];
+foreach ([$store->draft(), $store->published()] as $doc) {
+    $referenced = array_merge($referenced, $doc !== null ? SiteSchema::images($doc) : []);
+}
+image_uploader()->prune($referenced, 0);
 echo "Published demo page ($preset). Run: ./run.sh builder\n";

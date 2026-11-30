@@ -17,8 +17,9 @@ declare(strict_types=1);
  */
 final class SiteSchema
 {
-    // Uploaded files only. The upload pipeline generates these names, never the user.
-    private const IMAGE_PATH = '#^/uploads/[a-z0-9][a-z0-9-]{0,99}\.(jpg|png|webp)$#';
+    // Uploaded files only, in the exact form ImageUploader names them (its full-size
+    // JPEG or PNG; the WebP and width variants are found by responsive_img()).
+    private const IMAGE_PATH = '#^/uploads/img-[a-f0-9]{16}\.(jpg|png)$#';
     private const BLOCK_ID = '/^[a-z0-9]{8}$/';
     private const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -101,6 +102,23 @@ final class SiteSchema
     public function theme(array $site): array
     {
         return $this->config['themes'][$site['theme']['preset']];
+    }
+
+    /**
+     * Every uploaded image a document refers to, for ImageUploader::prune().
+     *
+     * @return list<string>
+     */
+    public static function images(array $doc): array
+    {
+        $found = [];
+        array_walk_recursive($doc, static function (mixed $value) use (&$found): void {
+            if (is_string($value) && preg_match(self::IMAGE_PATH, $value)) {
+                $found[$value] = true;
+            }
+        });
+
+        return array_keys($found);
     }
 
     /** "2026-12-01" → "1 Desember 2026". */

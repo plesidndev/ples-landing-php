@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/SiteSchema.php';
+require __DIR__ . '/ImageUploader.php';
 
 /**
  * Builds the $site array layout.php expects from a stored self-service document.

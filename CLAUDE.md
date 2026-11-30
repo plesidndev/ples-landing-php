@@ -70,6 +70,7 @@ A domain with `artist_id => 'builder'` renders from a JSON document the artist e
 - `app/builder/config.php` defines the themes, the fixed sections (profile, hero, theme) and the orderable block types with their fields. A new block is one entry there plus `app/views/builder/blocks/<type>.php`.
 - `SiteSchema::sanitize()` is the only way data gets in. It drops invalid values instead of keeping them (so the draft preview cannot render a `javascript:` link), returns errors that block publishing, and runs again on every render. Images must be `/uploads/<generated-name>.(jpg|png|webp)`; platform links must match the host list in `app/dsp-brands.php`.
 - `SiteStore` holds draft, published and a 20-entry history in `data_dir`, which it refuses to use if it is inside the web root.
+- `ImageUploader` is the only way images get in. It re-encodes with GD (strips EXIF/GPS and any payload), applies EXIF rotation, caps the long edge at 2400, picks JPEG unless a pixel is actually transparent, writes WebP and width derivatives under a server-chosen `img-<hex>` name, and writes an `.htaccess` that serves only those names. `/uploads/` maps to `uploads_dir` via `public_path()` because on Hostinger the served copy is `public_html`, not the repo's `public/`. Never deploy with `rsync --delete`.
 - Theme colours reach CSS only as `--bld-*` variables built from config and validated `#rrggbb` values. Never put free text into the `style` attribute.
 - Nothing published yet renders a `noindex, nofollow` placeholder, by design.
 
