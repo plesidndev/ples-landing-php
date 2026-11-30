@@ -136,6 +136,24 @@ final class SiteStore
         });
     }
 
+    /**
+     * Every stored site (draft, live, history), for finding which uploads are still used.
+     *
+     * @return list<array>
+     */
+    public function documents(): array
+    {
+        $docs = [];
+        foreach ([$this->path('draft'), $this->path('published'), ...array_map($this->historyPath(...), $this->historyIds())] as $file) {
+            $envelope = $this->read($file);
+            if ($envelope !== null) {
+                $docs[] = $envelope['site'];
+            }
+        }
+
+        return $docs;
+    }
+
     /** @return list<array{id: string, saved_at: string}> newest first */
     public function history(): array
     {

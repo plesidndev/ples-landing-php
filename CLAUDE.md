@@ -65,7 +65,7 @@ Do not "fix" step 3 by redirecting unknown paths to the home page. Serving the h
 
 ### Self-service pages (`builder`)
 
-A domain with `artist_id => 'builder'` renders from a JSON document the artist edits at `/configuration` instead of a hand-written view. Admin is not built yet; `php tools/builder-demo.php [glass|solid|light]` publishes a sample locally for `./run.sh builder`.
+A domain with `artist_id => 'builder'` renders from a JSON document the artist edits at `/configuration` instead of a hand-written view. `php tools/builder-demo.php [glass|solid|light]` publishes a sample locally for `./run.sh builder`; `php tools/set-password.php` enables the admin.
 
 - `app/builder/config.php` defines the themes, the fixed sections (profile, hero, theme) and the orderable block types with their fields. A new block is one entry there plus `app/views/builder/blocks/<type>.php`.
 - `SiteSchema::sanitize()` is the only way data gets in. It drops invalid values instead of keeping them (so the draft preview cannot render a `javascript:` link), returns errors that block publishing, and runs again on every render. Images must be `/uploads/<generated-name>.(jpg|png|webp)`; platform links must match the host list in `app/dsp-brands.php`.
@@ -73,6 +73,8 @@ A domain with `artist_id => 'builder'` renders from a JSON document the artist e
 - `ImageUploader` is the only way images get in. It re-encodes with GD (strips EXIF/GPS and any payload), applies EXIF rotation, caps the long edge at 2400, picks JPEG unless a pixel is actually transparent, writes WebP and width derivatives under a server-chosen `img-<hex>` name, and writes an `.htaccess` that serves only those names. `/uploads/` maps to `uploads_dir` via `public_path()` because on Hostinger the served copy is `public_html`, not the repo's `public/`. Never deploy with `rsync --delete`.
 - Theme colours reach CSS only as `--bld-*` variables built from config and validated `#rrggbb` values. Never put free text into the `style` attribute.
 - Nothing published yet renders a `noindex, nofollow` placeholder, by design.
+- The admin (`app/admin/router.php`, routed from `public/index.php` only for builder domains) is a JSON API plus `public/assets/admin.js`, which builds the form from the schema with `createElement`/`textContent` only — never `innerHTML`. Its CSS is hand-written in `public/assets/admin.css` and excluded from the Tailwind scan so nothing admin-related reaches the inlined public `app.css`. Every POST needs the session CSRF token and a same-origin `Origin`; admin pages send a strict CSP with no inline script.
+- There is deliberately no way to set the first password from the web (`AdminAuth`): otherwise whoever opens `/configuration` first on a fresh domain owns it.
 
 ### Desktop layout pattern
 

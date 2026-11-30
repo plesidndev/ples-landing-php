@@ -145,6 +145,18 @@ Set the data directory explicitly in `app/environment.php`:
 
 `uploads_dir` can stay empty: it defaults to `public_html/uploads`.
 
+Then turn on the admin by giving it a password. Until this runs,
+`/configuration` only says the admin is not active, so nobody can claim the
+domain by opening it first:
+
+```bash
+cd /home/YOUR_USERNAME/domains/<subdomain>/ples-landing-php
+php tools/set-password.php --generate   # prints a password to send the artist
+```
+
+Run the same command to reset a forgotten password. It signs out every open
+admin session. Artists can also change their own password from the editor menu.
+
 **Never run `rsync` with `--delete`** on a builder domain. It would remove
 `public_html/uploads` and every image the artist has uploaded. The plain
 `rsync -a public/ ../public_html/` above is safe.

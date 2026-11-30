@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @source "../../app/**/*.php";
 @source "../../public/**/*.php";
+/* The admin has its own hand-written stylesheet; keep its markup out of the public CSS. */
+@source not "../../app/views/admin";
+@source not "../../public/assets/admin.js";
+@source not "../../public/assets/admin.css";
+@source not "../../public/assets/vendor/sortablejs";
 
 @font-face {
   font-family: "Atkinson Mono";

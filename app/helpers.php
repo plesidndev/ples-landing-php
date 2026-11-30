@@ -180,3 +180,31 @@ function image_uploader(): ImageUploader
 
     return $uploader ??= new ImageUploader($environment['uploads_dir']);
 }
+
+/**
+ * Deletes uploads that no stored version (draft, live, or history) refers to. Images
+ * from the last day are kept, since they may sit in a form that is not saved yet.
+ */
+function prune_uploads(SiteStore $store): int
+{
+    $referenced = [];
+    foreach ($store->documents() as $doc) {
+        array_push($referenced, ...SiteSchema::images($doc));
+    }
+
+    return image_uploader()->prune($referenced);
+}
+
+/** A php.ini size such as "8M" in bytes; 0 when unset or unlimited. */
+function ini_bytes(string $key): int
+{
+    $value = trim((string) ini_get($key));
+    $number = (int) $value;
+
+    return max(0, match (strtolower(substr($value, -1))) {
+        'g' => $number * 1073741824,
+        'm' => $number * 1048576,
+        'k' => $number * 1024,
+        default => $number,
+    });
+}
