@@ -5,6 +5,7 @@ declare(strict_types=1);
 define('APP_PATH', __DIR__);
 require APP_PATH . '/helpers.php';
 require APP_PATH . '/SiteStore.php';
+require APP_PATH . '/builder/site.php';
 
 $artists = require APP_PATH . '/artists.php';
 $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '') ?? '');
@@ -14,7 +15,7 @@ $host = preg_replace('/^www\./', '', $host) ?? $host;
 // Derived from artists.php so a new artist cannot be added without its hostname.
 $hostMap = [];
 foreach ($artists as $id => $artist) {
-    if ($id === 'default') {
+    if ($id === 'default' || $id === 'builder') {
         continue;
     }
     $artistHost = strtolower((string) parse_url($artist['default_url'], PHP_URL_HOST));
@@ -36,7 +37,7 @@ $site['url'] = rtrim(getenv('SITE_URL') ?: ($fileEnvironment['site_url'] ?? '') 
 // artist page would never link to itself if this is ever reused there.
 $site['siblings'] = [];
 foreach ($artists as $siblingId => $sibling) {
-    if ($siblingId === 'default' || $siblingId === $artistId) {
+    if ($siblingId === 'default' || $siblingId === 'builder' || $siblingId === $artistId) {
         continue;
     }
 
@@ -53,3 +54,13 @@ $environment = [
     // Self-service site data. Must be outside the web root; SiteStore refuses otherwise.
     'data_dir' => getenv('PLES_DATA_DIR') ?: ($fileEnvironment['data_dir'] ?? '') ?: dirname(APP_PATH) . '/storage',
 ];
+
+// A self-service domain has no default_url in artists.php, so its canonical URL comes
+// from environment.php (site_url), or failing that the host it is being served on.
+if ($artistId === 'builder') {
+    if ($site['url'] === '') {
+        $site['url'] = 'https://' . $host;
+    }
+    $site = builder_site(site_store()->published(), $site);
+    $site['last_modified'] = site_store()->publishedAt();
+}

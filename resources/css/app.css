@@ -262,3 +262,57 @@ body { min-height: 100%; background: var(--background); color: var(--foreground)
   .fff-release { margin-top: 0; }
   .fff-content > footer { margin-top: auto; }
 }
+
+/* Self-service builder pages (app/views/builder). Colours and the display font come from
+   the theme's --bld-* variables set inline on <main> by builder_site(); never hard-code
+   them here. Layout follows the shared sticky-portrait pattern. */
+.bld { background: var(--bld-bg); color: var(--bld-text); }
+.bld-background { position: absolute; inset: 0; pointer-events: none; }
+.bld-background::after { content: ""; position: absolute; inset: 0; background: var(--bld-scrim); }
+.bld-background picture { display: block; height: 100%; }
+.bld-background img { width: 100%; height: 100%; object-fit: cover; }
+.bld-layout { max-width: 402px; margin-inline: auto; }
+.bld-portrait { position: relative; }
+.bld-hero { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+.bld-hero-empty { background: var(--bld-card); }
+.bld-hero picture { display: block; height: 100%; }
+.bld-hero img { width: 100%; height: 100%; object-fit: cover; }
+.bld-focus-top img { object-position: center 15%; }
+.bld-focus-center img { object-position: center; }
+.bld-focus-bottom img { object-position: center 85%; }
+/* The wordmark sits on the photo, so it is white with a scrim whatever the theme. */
+.bld-wordmark { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 48px 16px 20px; background: linear-gradient(to top, rgb(0 0 0 / .5), transparent); }
+.bld-wordmark picture { display: contents; }
+.bld-wordmark img { display: block; width: min(85%, 393px); max-height: 140px; height: auto; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .25)); }
+.bld-wordmark-text { max-width: 100%; font-family: var(--bld-display); font-size: clamp(36px, 13vw, 64px); line-height: 1; text-align: center; color: #fff; text-shadow: 0 4px 12px rgb(0 0 0 / .4); overflow-wrap: anywhere; }
+.bld-content { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-top: 20px; }
+.bld-block { margin-inline: 18px; }
+.bld-card { padding: 20px 16px; border: 1px solid var(--bld-card-border); border-radius: 20px; background: var(--bld-card); -webkit-backdrop-filter: blur(var(--bld-card-blur)); backdrop-filter: blur(var(--bld-card-blur)); }
+.bld h2 { text-align: center; font-size: 24px; line-height: 30px; font-weight: 700; overflow-wrap: anywhere; }
+.bld-release-heading { display: block; font-size: 16px; line-height: 24px; color: var(--bld-muted); }
+.bld-release-date { display: block; margin-top: 8px; text-align: center; font-family: var(--bld-display); font-size: clamp(26px, 8vw, 36px); line-height: 1.15; }
+.bld-artwork { margin-top: 16px; }
+.bld-artwork picture { display: contents; }
+.bld-artwork img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.bld-links { display: flex; flex-direction: column; gap: 12px; }
+.bld-block > h2 + * { margin-top: 12px; }
+.bld-links > div { border: 1px solid var(--bld-link-border); background: var(--bld-link-card); -webkit-backdrop-filter: blur(var(--bld-card-blur)); backdrop-filter: blur(var(--bld-card-blur)); }
+.bld-links :is(a, [aria-disabled]) { font-size: 12px; padding: 7px 14px; background: var(--bld-button); color: var(--bld-button-text); }
+.bld-text p { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.bld-text p + p { margin-top: 12px; }
+.bld-gallery { padding-block: 4px 8px; }
+.bld .photo-carousel-controls > button { color: var(--bld-text); }
+.bld .photo-carousel-controls [aria-current] { background: var(--bld-text); }
+.bld-content > footer { margin-top: auto; }
+/* The shared footer is white text on a translucent bar, which vanishes on a light page. */
+.bld-light .bld-content > footer { background: rgb(17 17 17 / .92); }
+.bld :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--bld-text); outline-offset: 4px; }
+@media (min-width: 768px) {
+  .bld-layout { display: grid; grid-template-columns: 1fr 1fr; max-width: none; min-height: 100vh; }
+  .bld-portrait { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .bld-hero { position: absolute; inset: 0; aspect-ratio: auto; }
+  .bld-wordmark { padding-bottom: 40px; }
+  .bld-wordmark img { width: min(80%, 560px); max-height: 220px; }
+  .bld-content { min-height: 100vh; padding-top: 76px; }
+  .bld-block, .bld-gallery { width: calc(100% - 36px); max-width: 429px; margin-inline: auto; }
+}

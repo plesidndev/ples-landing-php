@@ -63,6 +63,16 @@ Do not "fix" step 3 by redirecting unknown paths to the home page. Serving the h
 
 `layout.php` accepts `robots`, `title`, and `isError` overrides so the 404 can suppress the JSON-LD, the LCP preload, and indexing without a second layout.
 
+### Self-service pages (`builder`)
+
+A domain with `artist_id => 'builder'` renders from a JSON document the artist edits at `/configuration` instead of a hand-written view. Admin is not built yet; `php tools/builder-demo.php [glass|solid|light]` publishes a sample locally for `./run.sh builder`.
+
+- `app/builder/config.php` defines the themes, the fixed sections (profile, hero, theme) and the orderable block types with their fields. A new block is one entry there plus `app/views/builder/blocks/<type>.php`.
+- `SiteSchema::sanitize()` is the only way data gets in. It drops invalid values instead of keeping them (so the draft preview cannot render a `javascript:` link), returns errors that block publishing, and runs again on every render. Images must be `/uploads/<generated-name>.(jpg|png|webp)`; platform links must match the host list in `app/dsp-brands.php`.
+- `SiteStore` holds draft, published and a 20-entry history in `data_dir`, which it refuses to use if it is inside the web root.
+- Theme colours reach CSS only as `--bld-*` variables built from config and validated `#rrggbb` values. Never put free text into the `style` attribute.
+- Nothing published yet renders a `noindex, nofollow` placeholder, by design.
+
 ### Desktop layout pattern
 
 Artist pages should share this structure. `nyamnyamcheese` is the reference implementation; see the note below for older pages that do not follow it yet:

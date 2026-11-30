@@ -32,7 +32,7 @@ if ($isArtist && !$isError) {
         'sameAs' => $site['same_as'],
     ];
 
-    foreach (isset($site['feature_video']) ? [$site['feature_video'], $site['video']] : [$site['video']] as $video) {
+    foreach ($site['videos'] ?? (isset($site['feature_video']) ? [$site['feature_video'], $site['video']] : [$site['video']]) as $video) {
         if ($video['id'] === '') {
             continue;
         }

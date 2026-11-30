@@ -37,6 +37,10 @@ function site_last_modified(): string
 {
     global $site;
 
+    if (($site['last_modified'] ?? null) !== null) {
+        return gmdate('Y-m-d', (int) strtotime($site['last_modified']));
+    }
+
     $sources = [APP_PATH . '/artists.php', APP_PATH . '/views/' . $site['view'] . '.php'];
     $times = array_filter(array_map(static fn (string $file): int => is_file($file) ? (int) filemtime($file) : 0, $sources));
 
