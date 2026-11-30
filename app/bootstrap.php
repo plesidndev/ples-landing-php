@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 define('APP_PATH', __DIR__);
 require APP_PATH . '/helpers.php';
+require APP_PATH . '/SiteStore.php';
 
 $artists = require APP_PATH . '/artists.php';
 $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '') ?? '');
@@ -49,4 +50,6 @@ foreach ($artists as $siblingId => $sibling) {
 $environment = [
     'ga_id' => getenv('GA_ID') ?: ($fileEnvironment['ga_id'] ?? ''),
     'google_site_verification' => getenv('GOOGLE_SITE_VERIFICATION') ?: ($fileEnvironment['google_site_verification'] ?? ''),
+    // Self-service site data. Must be outside the web root; SiteStore refuses otherwise.
+    'data_dir' => getenv('PLES_DATA_DIR') ?: ($fileEnvironment['data_dir'] ?? '') ?: dirname(APP_PATH) . '/storage',
 ];

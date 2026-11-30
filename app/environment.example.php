@@ -7,4 +7,7 @@ return [
     'site_url' => '',
     'ga_id' => '',
     'google_site_verification' => '',
+    // Self-service data (draft, published, history). Absolute path outside public_html,
+    // e.g. /home/<user>/domains/<subdomain>/ples-data. Empty uses <repo>/storage.
+    'data_dir' => '',
 ];

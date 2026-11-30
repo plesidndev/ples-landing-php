@@ -141,3 +141,19 @@ function responsive_img(string $src, string $alt, string $sizes, array $attrs = 
 
     return $out . '</picture>';
 }
+
+/**
+ * Lazily opened so the bespoke artist pages never touch the data directory.
+ * Both the repo's public/ and the server's document root count as web roots,
+ * since on Hostinger they are different directories.
+ */
+function site_store(): SiteStore
+{
+    global $environment;
+    static $store = null;
+
+    return $store ??= new SiteStore($environment['data_dir'], [
+        public_path(''),
+        (string) ($_SERVER['DOCUMENT_ROOT'] ?? ''),
+    ]);
+}
