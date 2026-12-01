@@ -319,7 +319,7 @@ body { min-height: 100%; background: var(--background); color: var(--foreground)
 .bld-free.bld-card { border-radius: var(--radius); }
 /* Images follow the card's corners, a step tighter so they nest inside it. */
 .bld-free .bld-el-image img { border-radius: calc(var(--radius) * .6); }
-.bld-free :is(.bld-el-text, .bld-el-image, .bld-links) { justify-self: stretch; }
+.bld-free :is(.bld-el-text, .bld-el-image, .bld-el-video, .bld-links) { justify-self: stretch; }
 .bld-free .bld-size-s { --size: 16px; }
 .bld-free .bld-size-m { --size: 24px; }
 .bld-free .bld-size-l { --size: 36px; }

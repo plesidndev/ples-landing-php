@@ -158,6 +158,10 @@ return [
                         'style' => ['type' => 'select', 'label' => 'Gaya', 'default' => 'solid',
                             'options' => ['solid' => 'Solid', 'outline' => 'Garis']],
                     ]],
+                    'video' => ['label' => 'Video YouTube', 'fields' => [
+                        'youtube' => ['type' => 'youtube', 'label' => 'Link YouTube', 'required' => true],
+                        'title' => ['type' => 'text', 'label' => 'Judul video', 'required' => true, 'max' => 100],
+                    ]],
                     'dsp' => ['label' => 'Tombol streaming', 'fields' => [
                         'platforms' => ['type' => 'platforms', 'label' => 'Platform', 'required' => true],
                         'cta' => ['type' => 'select', 'label' => 'Tulisan tombol', 'default' => 'listen',

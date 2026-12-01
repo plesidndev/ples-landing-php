@@ -32,10 +32,20 @@ function builder_site(?array $doc, array $base): array
     $sameAs = [];
     $cards = [];
     foreach ($doc['blocks'] as $block) {
-        if ($block['type'] === 'video' && $block['props']['youtube'] !== '') {
-            $id = $block['props']['youtube'];
-            $videos[] = ['id' => $id, 'href' => 'https://youtu.be/' . $id, 'title' => $block['props']['title'], 'poster' => ''];
-            $sameAs[] = 'https://www.youtube.com/watch?v=' . $id;
+        // Video blocks and video elements inside cards both become VideoObject JSON-LD.
+        $videoProps = $block['type'] === 'video' ? [$block['props']] : [];
+        if ($block['type'] === 'card') {
+            foreach ($block['props']['elements'] as $element) {
+                if ($element['type'] === 'video') {
+                    $videoProps[] = $element['props'];
+                }
+            }
+        }
+        foreach ($videoProps as $video) {
+            if ($video['youtube'] !== '') {
+                $videos[] = ['id' => $video['youtube'], 'href' => 'https://youtu.be/' . $video['youtube'], 'title' => $video['title'], 'poster' => ''];
+                $sameAs[] = 'https://www.youtube.com/watch?v=' . $video['youtube'];
+            }
         }
 
         // Streaming rows, from a links block or a card's dsp element. Keyed by block id, or

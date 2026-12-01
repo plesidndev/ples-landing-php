@@ -26,6 +26,11 @@ $classes = 'bld-block bld-free bld-free-' . $props['align'] . ' bld-radius-' . $
                     <a class="bld-el-button bld-button-<?= e($p['style']) ?>" href="<?= e($p['url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($p['label']) ?></a>
                 <?php endif; ?>
                 <?php break;
+            case 'video': ?>
+                <?php if ($p['youtube'] !== ''): ?>
+                    <div class="bld-el-video"><?php render('components/video-card', ['video' => ['id' => $p['youtube'], 'title' => $p['title'], 'poster' => '']]); ?></div>
+                <?php endif; ?>
+                <?php break;
             case 'dsp': ?>
                 <?php $cards = $site['builder']['cards'][$block['id'] . '.' . $element['id']] ?? []; ?>
                 <?php if ($cards !== []): ?>
