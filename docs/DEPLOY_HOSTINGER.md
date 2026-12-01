@@ -121,6 +121,55 @@ rsync -a public/ ../public_html/
 Do not copy the complete repository, `.git`, `node_modules`, `resources`, or
 `app/environment.php` into `public_html`.
 
+## Self-service (builder) domains
+
+A domain whose artist edits the page at `/configuration` uses
+`'artist_id' => 'builder'` and keeps data in two places that Git and `rsync`
+must never touch:
+
+```text
+domains/<subdomain>/
+├── ples-landing-php/      # repository
+├── ples-data/             # draft, published page, history (outside public_html)
+└── public_html/
+    └── uploads/           # the artist's images, created on first upload
+```
+
+Set the data directory explicitly in `app/environment.php`:
+
+```php
+'artist_id' => 'builder',
+'site_url' => 'https://<subdomain>',
+'data_dir' => '/home/YOUR_USERNAME/domains/<subdomain>/ples-data',
+```
+
+`uploads_dir` can stay empty: it defaults to `public_html/uploads`.
+
+Then turn on the admin by giving it a password. Until this runs,
+`/configuration` only says the admin is not active, so nobody can claim the
+domain by opening it first:
+
+```bash
+cd /home/YOUR_USERNAME/domains/<subdomain>/ples-landing-php
+php tools/set-password.php --generate   # prints a password to send the artist
+```
+
+Run the same command to reset a forgotten password. It signs out every open
+admin session. Artists can also change their own password from the editor menu.
+
+**Never run `rsync` with `--delete`** on a builder domain. It would remove
+`public_html/uploads` and every image the artist has uploaded. The plain
+`rsync -a public/ ../public_html/` above is safe.
+
+After the first upload, check that the uploads folder only serves images:
+
+```bash
+curl -I https://<subdomain>/uploads/.htaccess   # expect 403
+curl -I https://<subdomain>/uploads/            # expect 403
+```
+
+Back up a builder domain by copying `ples-data/` and `public_html/uploads/`.
+
 ## Common errors
 
 ### Application bootstrap not found

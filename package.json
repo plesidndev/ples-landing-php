@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "tailwindcss -i resources/css/app.css -o public/assets/app.css --watch",
     "build": "tailwindcss -i resources/css/app.css -o public/assets/app.css --minify",
-    "prebuild": "node tools/copy-swiper.mjs",
-    "predev": "node tools/copy-swiper.mjs"
+    "prebuild": "node tools/copy-vendor.mjs",
+    "predev": "node tools/copy-vendor.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.12",
     "tailwindcss": "^4.1.12"
   },
   "dependencies": {
+    "sortablejs": "1.15.7",
     "swiper": "12.2.0"
   }
 }

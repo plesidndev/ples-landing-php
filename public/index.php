@@ -84,6 +84,12 @@ if (in_array($path, ['/index.php', '/index.html', '//'], true)) {
     exit;
 }
 
+// Self-service domains are edited here; hand-built artist domains 404 like any other path.
+if ($site['id'] === 'builder' && ($path === '/configuration' || str_starts_with($path, '/configuration/'))) {
+    require APP_PATH . '/admin/router.php';
+    exit;
+}
+
 if ($path !== '/') {
     http_response_code(404);
 

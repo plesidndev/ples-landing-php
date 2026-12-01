@@ -3,12 +3,7 @@
 declare(strict_types=1);
 
 // Card order follows this list; an artist opts in per platform by supplying a link.
-$dspBrands = [
-    'spotify' => ['name' => 'Spotify', 'icon' => '/images/dsp/spotify.svg', 'aspect' => 90.19 / 29.53],
-    'apple-music' => ['name' => 'Apple Music', 'icon' => '/images/dsp/apple-music.png', 'aspect' => 920 / 221],
-    'youtube-music' => ['name' => 'YouTube Music', 'icon' => '/images/dsp/youtube-music.svg', 'aspect' => 122 / 32],
-    'tiktok' => ['name' => 'TikTok', 'icon' => '/images/dsp/tiktok.png', 'aspect' => 658 / 161],
-];
+$dspBrands = require __DIR__ . '/dsp-brands.php';
 
 /**
  * Every link is written as ['href' => ..., 'active' => bool] so the on/off state of each
@@ -316,6 +311,16 @@ $artists = [
         ]),
         'extra_same_as' => ['https://found.ee/lili_honest', 'https://youtu.be/Lsx3tx8fve0'],
         'video' => ['id' => 'Lsx3tx8fve0', 'title' => 'LiLi — Honest', 'poster' => '/images/lili/video-poster.jpg'],
+    ],
+    // Self-service page. These are only the shared defaults: builder_site() fills in
+    // everything else from the artist's published document (see app/builder/).
+    'builder' => $common + [
+        'id' => 'builder', 'indexable' => true, 'crawlable' => true, 'view' => 'builder/page',
+        'name' => '', 'release' => '', 'title' => '', 'description' => '', 'default_url' => '',
+        'theme_color' => '#000000', 'og_image' => '/images/global/og-image.jpg', 'og_size' => [1200, 630],
+        'og_image_alt' => '', 'lcp_image_desktop' => '', 'lcp_image' => '', 'genre' => '', 'artist_same_as' => [],
+        'keywords' => [], 'tagline' => [], 'platforms' => [], 'extra_same_as' => [],
+        'video' => ['id' => '', 'title' => '', 'poster' => ''],
     ],
     'default' => $common + [
         'id' => 'default', 'indexable' => false, 'crawlable' => true, 'view' => 'artists/default', 'name' => 'Ples+ Connect', 'release' => '',

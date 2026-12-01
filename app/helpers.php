@@ -37,6 +37,10 @@ function site_last_modified(): string
 {
     global $site;
 
+    if (($site['last_modified'] ?? null) !== null) {
+        return gmdate('Y-m-d', (int) strtotime($site['last_modified']));
+    }
+
     $sources = [APP_PATH . '/artists.php', APP_PATH . '/views/' . $site['view'] . '.php'];
     $times = array_filter(array_map(static fn (string $file): int => is_file($file) ? (int) filemtime($file) : 0, $sources));
 
@@ -51,8 +55,19 @@ function asset_url(string $path): string
     return $version > 0 ? $path . '?v=' . $version : $path;
 }
 
+/**
+ * Maps a URL path to a file. /uploads/ is its own directory because on Hostinger the
+ * web root (public_html) is a copy of public/, and uploads must live in the copy that
+ * is actually served.
+ */
 function public_path(string $path): string
 {
+    global $environment;
+
+    if (str_starts_with($path, '/uploads/') && ($environment['uploads_dir'] ?? '') !== '') {
+        return rtrim($environment['uploads_dir'], '/') . substr($path, strlen('/uploads'));
+    }
+
     return dirname(APP_PATH) . '/public' . $path;
 }
 
@@ -140,4 +155,56 @@ function responsive_img(string $src, string $alt, string $sizes, array $attrs = 
     $out .= '<img src="' . e($src) . '" srcset="' . e($imgSrcset) . '" sizes="' . e($sizes) . '" alt="' . e($alt) . '"' . $rendered . '>';
 
     return $out . '</picture>';
+}
+
+/**
+ * Lazily opened so the bespoke artist pages never touch the data directory.
+ * Both the repo's public/ and the server's document root count as web roots,
+ * since on Hostinger they are different directories.
+ */
+function site_store(): SiteStore
+{
+    global $environment;
+    static $store = null;
+
+    return $store ??= new SiteStore($environment['data_dir'], [
+        public_path(''),
+        (string) ($_SERVER['DOCUMENT_ROOT'] ?? ''),
+    ]);
+}
+
+function image_uploader(): ImageUploader
+{
+    global $environment;
+    static $uploader = null;
+
+    return $uploader ??= new ImageUploader($environment['uploads_dir']);
+}
+
+/**
+ * Deletes uploads that no stored version (draft, live, or history) refers to. Images
+ * from the last day are kept, since they may sit in a form that is not saved yet.
+ */
+function prune_uploads(SiteStore $store): int
+{
+    $referenced = [];
+    foreach ($store->documents() as $doc) {
+        array_push($referenced, ...SiteSchema::images($doc));
+    }
+
+    return image_uploader()->prune($referenced);
+}
+
+/** A php.ini size such as "8M" in bytes; 0 when unset or unlimited. */
+function ini_bytes(string $key): int
+{
+    $value = trim((string) ini_get($key));
+    $number = (int) $value;
+
+    return max(0, match (strtolower(substr($value, -1))) {
+        'g' => $number * 1073741824,
+        'm' => $number * 1048576,
+        'k' => $number * 1024,
+        default => $number,
+    });
 }

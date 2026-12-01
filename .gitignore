@@ -3,3 +3,5 @@
 /app/environment.php
 *.log
 .DS_Store
+/storage/
+/public/uploads/
