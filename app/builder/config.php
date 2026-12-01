@@ -7,7 +7,8 @@ declare(strict_types=1);
  * from this, and SiteSchema validates every save against it, so a new block is one
  * entry here plus one view in app/views/builder/blocks/<type>.php.
  *
- * Field types: text, textarea, url, youtube, image, color, date, select, platforms, list.
+ * Field types: text, textarea, url, youtube, image, color, date, select, platforms, list,
+ * and elements (an ordered list of mixed element types, each with its own fields).
  * Common keys: label, help, required, max (characters, or items for list), default.
  * Labels are Indonesian because artists read them.
  */
@@ -22,7 +23,7 @@ return [
                 'card' => 'rgb(217 217 217 / .2)', 'card-border' => 'rgb(255 255 255 / .45)', 'card-blur' => '10px',
                 'link-card' => 'rgb(217 217 217 / .2)', 'link-border' => 'rgb(255 255 255 / .45)',
                 'button' => '#ffffff', 'button-text' => '#000000',
-                'scrim' => 'rgb(0 0 0 / .25)', 'display' => '"Bebas Neue", sans-serif',
+                'scrim' => 'rgb(0 0 0 / .25)', 'display' => '"Bebas Neue", sans-serif', 'display-scale' => '1',
             ],
         ],
         'solid' => [
@@ -32,7 +33,7 @@ return [
                 'card' => '#1f1f1f', 'card-border' => 'rgb(255 255 255 / .12)', 'card-blur' => '0px',
                 'link-card' => '#1f1f1f', 'link-border' => 'rgb(255 255 255 / .12)',
                 'button' => '#ffffff', 'button-text' => '#000000',
-                'scrim' => 'rgb(0 0 0 / .55)', 'display' => '"Koulen", sans-serif',
+                'scrim' => 'rgb(0 0 0 / .55)', 'display' => '"Koulen", sans-serif', 'display-scale' => '1',
             ],
         ],
         'light' => [
@@ -44,6 +45,8 @@ return [
                 'link-card' => '#111111', 'link-border' => 'rgb(0 0 0 / .1)',
                 'button' => '#ffffff', 'button-text' => '#000000',
                 'scrim' => 'rgb(255 255 255 / .45)', 'display' => '"Krona One", sans-serif',
+                // Krona One is very wide; display sizes are scaled so a word still fits a phone.
+                'display-scale' => '.62',
             ],
         ],
     ],
@@ -121,6 +124,51 @@ return [
             'fields' => [
                 'heading' => ['type' => 'text', 'label' => 'Judul', 'max' => 60],
                 'body' => ['type' => 'textarea', 'label' => 'Isi', 'required' => true, 'max' => 1000],
+            ],
+        ],
+        // A card the artist composes from small elements, in any order. Sizes and styles
+        // are fixed choices so the result still follows the theme.
+        'card' => [
+            'label' => 'Kartu bebas',
+            'fields' => [
+                'background' => ['type' => 'select', 'label' => 'Latar', 'default' => 'card',
+                    'options' => ['card' => 'Dengan kartu', 'plain' => 'Tanpa kartu']],
+                'align' => ['type' => 'select', 'label' => 'Perataan', 'default' => 'center',
+                    'options' => ['center' => 'Tengah', 'left' => 'Kiri']],
+                'radius' => ['type' => 'select', 'label' => 'Sudut', 'default' => 'm',
+                    'options' => ['none' => 'Kotak', 's' => 'Kecil', 'm' => 'Sedang', 'l' => 'Besar']],
+                'elements' => ['type' => 'elements', 'label' => 'Isi kartu', 'required' => true, 'max' => 10, 'elements' => [
+                    'heading' => ['label' => 'Judul', 'fields' => [
+                        'text' => ['type' => 'text', 'label' => 'Teks', 'required' => true, 'max' => 80],
+                        'size' => ['type' => 'select', 'label' => 'Ukuran', 'default' => 'm',
+                            'options' => ['s' => 'Kecil', 'm' => 'Sedang', 'l' => 'Besar', 'xl' => 'Raksasa']],
+                        'font' => ['type' => 'select', 'label' => 'Font', 'default' => 'body',
+                            'options' => ['body' => 'Biasa', 'display' => 'Display (dari tema)']],
+                    ]],
+                    'text' => ['label' => 'Teks', 'fields' => [
+                        'body' => ['type' => 'textarea', 'label' => 'Isi', 'required' => true, 'max' => 600],
+                    ]],
+                    'image' => ['label' => 'Gambar', 'fields' => [
+                        'image' => ['type' => 'image', 'label' => 'Gambar', 'required' => true],
+                        'alt' => ['type' => 'text', 'label' => 'Deskripsi gambar', 'max' => 150],
+                    ]],
+                    'button' => ['label' => 'Tombol', 'fields' => [
+                        'label' => ['type' => 'text', 'label' => 'Tulisan tombol', 'required' => true, 'max' => 30],
+                        'url' => ['type' => 'url', 'label' => 'Link', 'required' => true],
+                        'style' => ['type' => 'select', 'label' => 'Gaya', 'default' => 'solid',
+                            'options' => ['solid' => 'Solid', 'outline' => 'Garis']],
+                    ]],
+                    'dsp' => ['label' => 'Tombol streaming', 'fields' => [
+                        'platforms' => ['type' => 'platforms', 'label' => 'Platform', 'required' => true],
+                        'cta' => ['type' => 'select', 'label' => 'Tulisan tombol', 'default' => 'listen',
+                            'options' => ['listen' => 'Listen Now', 'presave' => 'Pre-save']],
+                    ]],
+                    'date' => ['label' => 'Tanggal', 'fields' => [
+                        'date' => ['type' => 'date', 'label' => 'Tanggal', 'required' => true],
+                        'size' => ['type' => 'select', 'label' => 'Ukuran', 'default' => 'l',
+                            'options' => ['m' => 'Sedang', 'l' => 'Besar', 'xl' => 'Raksasa']],
+                    ]],
+                ]],
             ],
         ],
     ],

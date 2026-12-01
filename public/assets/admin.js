@@ -413,6 +413,46 @@
       error);
   }
 
+  // Mixed, ordered elements (the "Kartu bebas" block). Each element is a small form of
+  // its own type; the order here is the order on the page.
+  function elementsField(def, path) {
+    const items = getPath(path) ?? [];
+    const max = def.max ?? 10;
+    const change = (mutate) => {
+      const list = getPath(path) ?? [];
+      mutate(list);
+      setPath(path, list);
+      rerenderField(path, def);
+      scheduleSave(0);
+    };
+
+    const rows = items.map((item, index) => {
+      const element = def.elements[item.type];
+      if (!element) return null;
+      const props = `${path}.${index}.props`;
+      return h('li', { class: 'element' },
+        h('div', { class: 'element-head' },
+          h('span', { class: 'element-type', text: element.label }),
+          h('div', { class: 'list-item-actions' },
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Geser ${element.label} ke atas`, text: '↑', disabled: index === 0, onclick: () => change((l) => l.splice(index - 1, 0, l.splice(index, 1)[0])) }),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Geser ${element.label} ke bawah`, text: '↓', disabled: index === items.length - 1, onclick: () => change((l) => l.splice(index + 1, 0, l.splice(index, 1)[0])) }),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Hapus ${element.label}`, text: '✕', onclick: () => change((l) => l.splice(index, 1)) }))),
+        h('div', { class: 'element-fields' }, Object.entries(element.fields).map(([name, field]) => fieldFor(field, `${props}.${name}`))));
+    });
+
+    const type = h('select', { 'aria-label': 'Jenis elemen' }, Object.entries(def.elements).map(([key, element]) => h('option', { value: key, text: element.label })));
+    const add = h('button', {
+      type: 'button', class: 'btn', text: `Tambah (${items.length}/${max})`, disabled: items.length >= max,
+      onclick: () => change((l) => l.push({ id: randomId(), type: type.value, props: defaults(def.elements[type.value].fields) })),
+    });
+
+    return h('div', { class: 'field', 'data-field': path },
+      h('p', { class: 'field-label', text: def.label }),
+      items.length ? h('ol', { class: 'elements' }, rows) : h('p', { class: 'field-help', text: 'Belum ada isi. Pilih jenis elemen lalu Tambah.' }),
+      h('div', { class: 'add-block-row' }, type, add),
+      h('p', { class: 'field-error', 'data-error-for': path }));
+  }
+
   function fieldFor(def, path) {
     switch (def.type) {
       case 'text':
@@ -425,6 +465,7 @@
       case 'image': return imageField(def, path);
       case 'platforms': return platformsField(def, path);
       case 'list': return listField(def, path);
+      case 'elements': return elementsField(def, path);
       default: return h('p', { text: `Unknown field type ${def.type}` });
     }
   }
@@ -456,6 +497,11 @@
       case 'links': return p.heading || Object.entries(p.platforms ?? {}).filter(([, l]) => l.active).map(([id]) => config.brands[id]?.name).join(', ');
       case 'gallery': return `${(p.photos ?? []).length} foto`;
       case 'text': return p.heading || (p.body ?? '').slice(0, 40);
+      case 'card': {
+        const elements = p.elements ?? [];
+        const heading = elements.find((e) => e.type === 'heading')?.props.text;
+        return heading || `${elements.length} elemen`;
+      }
       default: return '';
     }
   }
@@ -511,7 +557,7 @@
 
   function defaults(fields) {
     return Object.fromEntries(Object.entries(fields).map(([name, def]) => [name,
-      def.type === 'list' ? [] : def.type === 'platforms' ? {} : def.default ?? '']));
+      def.type === 'list' || def.type === 'elements' ? [] : def.type === 'platforms' ? {} : def.default ?? '']));
   }
 
   $('[data-add-type]').append(...Object.entries(config.blocks).map(([type, def]) => h('option', { value: type, text: def.label })));

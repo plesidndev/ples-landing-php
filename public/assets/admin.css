@@ -121,6 +121,13 @@ body[data-view=edit] .preview-pane, body[data-view=preview] .form-pane { display
 .list-item-fields { display: grid; gap: 8px; min-width: 0; }
 .list-item-fields .field-label { font-size: 13px; font-weight: 500; }
 .list-item-actions { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
+.elements { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.element { display: grid; gap: 10px; padding: 10px 12px 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; }
+.element-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.element-type { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.element-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.element .list-item-actions { grid-column: auto; }
+.element input[type=text], .element input[type=url], .element input[type=date], .element select, .element textarea { background: var(--bg); }
 
 /* ---- Preview ---- */
 .preview-pane { display: grid; gap: 10px; }

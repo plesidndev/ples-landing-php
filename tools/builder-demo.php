@@ -46,6 +46,17 @@ $doc = [
             'spotify' => ['href' => 'https://open.spotify.com/track/demo', 'active' => true],
             'apple-music' => ['href' => 'https://music.apple.com/id/album/demo', 'active' => true],
         ]]],
+        ['type' => 'card', 'props' => ['elements' => [
+            ['type' => 'heading', 'props' => ['text' => 'Single baru', 'size' => 's']],
+            ['type' => 'heading', 'props' => ['text' => 'SIALAN', 'size' => 'xl', 'font' => 'display']],
+            ['type' => 'date', 'props' => ['date' => '2026-12-12', 'size' => 'l']],
+            ['type' => 'image', 'props' => ['image' => $photos[0] ?? $hero, 'alt' => 'Cover single']],
+            ['type' => 'dsp', 'props' => ['cta' => 'presave', 'platforms' => [
+                'spotify' => ['href' => 'https://open.spotify.com/prerelease/demo', 'active' => true],
+                'apple-music' => ['href' => 'https://music.apple.com/id/album/demo', 'active' => true],
+            ]]],
+            ['type' => 'button', 'props' => ['label' => 'Tonton teaser', 'url' => 'https://youtu.be/55aHwmwNxTU', 'style' => 'outline']],
+        ]]],
         ['type' => 'text', 'props' => ['heading' => 'Tentang', 'body' => "Paragraf pertama.\nBaris kedua 🎸\n\nParagraf kedua."]],
         ['type' => 'gallery', 'props' => ['photos' => array_map(static fn (string $src): array => ['image' => $src, 'alt' => 'Foto band'], $photos)]],
     ],
@@ -63,10 +74,7 @@ $store = site_store();
 $store->saveDraft($site);
 $store->publish();
 
-// Each run uploads fresh copies; drop the ones no document refers to any more.
-$referenced = [];
-foreach ([$store->draft(), $store->published()] as $doc) {
-    $referenced = array_merge($referenced, $doc !== null ? SiteSchema::images($doc) : []);
-}
-image_uploader()->prune($referenced, 0);
+// Each run uploads fresh copies. Same cleanup as publishing in the admin: anything the
+// draft, live page or history still uses is kept, and so is anything from the last day.
+prune_uploads($store);
 echo "Published demo page ($preset). Run: ./run.sh builder\n";

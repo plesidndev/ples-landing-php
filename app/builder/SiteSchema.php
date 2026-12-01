@@ -216,6 +216,9 @@ final class SiteSchema
             case 'platforms':
                 return $this->platforms($value, $required, $path);
 
+            case 'elements':
+                return $this->elements($def, $value, $required, $path);
+
             case 'list':
                 $items = is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
                 $max = $def['max'] ?? 10;
@@ -236,6 +239,45 @@ final class SiteSchema
         }
 
         throw new LogicException('Unknown field type: ' . $def['type']);
+    }
+
+    /** @return list<array{id: string, type: string, props: array}> */
+    private function elements(array $def, mixed $value, bool $required, string $path): array
+    {
+        $items = is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+        $max = $def['max'] ?? 10;
+        if (count($items) > $max) {
+            $this->errors[$path] = 'Maksimal ' . $max . ' elemen.';
+            $items = array_slice($items, 0, $max);
+        }
+
+        $out = [];
+        $ids = [];
+        foreach ($items as $item) {
+            $type = $item['type'] ?? null;
+            // Same rule as blocks: an unknown element type can only be tampering or removed.
+            if (!is_string($type) || !isset($def['elements'][$type])) {
+                continue;
+            }
+
+            $id = $item['id'] ?? null;
+            if (!is_string($id) || !preg_match(self::BLOCK_ID, $id) || isset($ids[$id])) {
+                $id = bin2hex(random_bytes(4));
+            }
+            $ids[$id] = true;
+
+            $out[] = [
+                'id' => $id,
+                'type' => $type,
+                'props' => $this->fields($def['elements'][$type]['fields'], $item['props'] ?? null, $path . '.' . count($out) . '.props'),
+            ];
+        }
+
+        if ($required && $out === [] && !isset($this->errors[$path])) {
+            $this->errors[$path] = 'Tambahkan minimal satu elemen.';
+        }
+
+        return $out;
     }
 
     /** @return array<string, array{href: string, active: bool}> keyed in $dspBrands order */

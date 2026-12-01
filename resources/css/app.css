@@ -289,13 +289,13 @@ body { min-height: 100%; background: var(--background); color: var(--foreground)
 .bld-wordmark { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 48px 16px 20px; background: linear-gradient(to top, rgb(0 0 0 / .5), transparent); }
 .bld-wordmark picture { display: contents; }
 .bld-wordmark img { display: block; width: min(85%, 393px); max-height: 140px; height: auto; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .25)); }
-.bld-wordmark-text { max-width: 100%; font-family: var(--bld-display); font-size: clamp(36px, 13vw, 64px); line-height: 1; text-align: center; color: #fff; text-shadow: 0 4px 12px rgb(0 0 0 / .4); overflow-wrap: anywhere; }
+.bld-wordmark-text { max-width: 100%; font-family: var(--bld-display); font-size: calc(clamp(36px, 13vw, 64px) * var(--bld-display-scale, 1)); line-height: 1; text-align: center; color: #fff; text-shadow: 0 4px 12px rgb(0 0 0 / .4); overflow-wrap: anywhere; }
 .bld-content { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-top: 20px; }
 .bld-block { margin-inline: 18px; }
 .bld-card { padding: 20px 16px; border: 1px solid var(--bld-card-border); border-radius: 20px; background: var(--bld-card); -webkit-backdrop-filter: blur(var(--bld-card-blur)); backdrop-filter: blur(var(--bld-card-blur)); }
 .bld h2 { text-align: center; font-size: 24px; line-height: 30px; font-weight: 700; overflow-wrap: anywhere; }
 .bld-release-heading { display: block; font-size: 16px; line-height: 24px; color: var(--bld-muted); }
-.bld-release-date { display: block; margin-top: 8px; text-align: center; font-family: var(--bld-display); font-size: clamp(26px, 8vw, 36px); line-height: 1.15; }
+.bld-release-date { display: block; margin-top: 8px; text-align: center; font-family: var(--bld-display); font-size: calc(clamp(26px, 8vw, 36px) * var(--bld-display-scale, 1)); line-height: 1.15; }
 .bld-artwork { margin-top: 16px; }
 .bld-artwork picture { display: contents; }
 .bld-artwork img { display: block; width: 100%; height: auto; border-radius: 12px; }
@@ -306,6 +306,39 @@ body { min-height: 100%; background: var(--background); color: var(--foreground)
 .bld-text p { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .bld-text p + p { margin-top: 12px; }
 .bld-gallery { padding-block: 4px 8px; }
+/* "Kartu bebas": artist-composed elements. Buttons size to their label; everything else
+   spans the card. minmax(0, 1fr) keeps one long word from widening the card itself.
+   Display-font sizes are multiplied by the theme's --bld-display-scale (wide fonts). */
+.bld-free { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; text-align: center; }
+.bld-free-left { justify-items: start; text-align: left; }
+.bld-free:not(.bld-card) { padding-block: 4px; }
+.bld-radius-none { --radius: 0px; }
+.bld-radius-s { --radius: 8px; }
+.bld-radius-m { --radius: 20px; }
+.bld-radius-l { --radius: 32px; }
+.bld-free.bld-card { border-radius: var(--radius); }
+/* Images follow the card's corners, a step tighter so they nest inside it. */
+.bld-free .bld-el-image img { border-radius: calc(var(--radius) * .6); }
+.bld-free :is(.bld-el-text, .bld-el-image, .bld-links) { justify-self: stretch; }
+.bld-free .bld-size-s { --size: 16px; }
+.bld-free .bld-size-m { --size: 24px; }
+.bld-free .bld-size-l { --size: 36px; }
+.bld-free .bld-size-xl { --size: clamp(48px, 16vw, 96px); }
+.bld-free .bld-el-heading { max-width: 100%; text-align: inherit; font-size: var(--size); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.bld-free .bld-el-heading.bld-size-xl { line-height: .95; }
+.bld-free .bld-font-display { font-family: var(--bld-display); font-weight: 400; font-size: calc(var(--size) * var(--bld-display-scale, 1)); }
+.bld-el-text p { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.bld-el-text p + p { margin-top: 12px; }
+.bld-el-image picture { display: contents; }
+.bld-el-image img { display: block; width: 100%; height: auto; }
+.bld-el-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%; padding: 8px 24px; border: 1px solid var(--bld-text); border-radius: 9999px; font-size: 13px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; transition: opacity .15s; }
+.bld-el-button:hover { opacity: .85; }
+.bld-button-solid { background: var(--bld-text); color: var(--bld-bg); }
+.bld-button-outline { background: transparent; color: var(--bld-text); }
+.bld-free .bld-size-m.bld-el-date { --size: 28px; }
+.bld-free .bld-size-l.bld-el-date { --size: clamp(36px, 11vw, 56px); }
+.bld-free .bld-size-xl.bld-el-date { --size: clamp(48px, 16vw, 94px); }
+.bld-el-date { display: block; max-width: 100%; font-family: var(--bld-display); font-size: calc(var(--size) * var(--bld-display-scale, 1)); line-height: 1.05; overflow-wrap: anywhere; }
 .bld .photo-carousel-controls > button { color: var(--bld-text); }
 .bld .photo-carousel-controls [aria-current] { background: var(--bld-text); }
 .bld-content > footer { margin-top: auto; }

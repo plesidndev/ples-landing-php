@@ -38,12 +38,25 @@ function builder_site(?array $doc, array $base): array
             $sameAs[] = 'https://www.youtube.com/watch?v=' . $id;
         }
 
-        if ($block['type'] === 'links') {
-            $cards[$block['id']] = [];
-            foreach ($block['props']['platforms'] as $platformId => $link) {
+        // Streaming rows, from a links block or a card's dsp element. Keyed by block id, or
+        // "<block id>.<element id>" for card elements. Pre-save links are not the recording
+        // yet, so only "Listen Now" links count as sameAs.
+        $streams = $block['type'] === 'links' ? [$block['id'] => [$block['props']['platforms'], true]] : [];
+        if ($block['type'] === 'card') {
+            foreach ($block['props']['elements'] as $element) {
+                if ($element['type'] === 'dsp') {
+                    $streams[$block['id'] . '.' . $element['id']] = [$element['props']['platforms'], $element['props']['cta'] === 'listen'];
+                }
+            }
+        }
+        foreach ($streams as $key => [$platforms, $isRelease]) {
+            $cards[$key] = [];
+            foreach ($platforms as $platformId => $link) {
                 if ($link['active']) {
-                    $cards[$block['id']][] = ['id' => $platformId, 'href' => $link['href'], 'pending' => false] + $schema->brands()[$platformId];
-                    $sameAs[] = $link['href'];
+                    $cards[$key][] = ['id' => $platformId, 'href' => $link['href'], 'pending' => false] + $schema->brands()[$platformId];
+                    if ($isRelease) {
+                        $sameAs[] = $link['href'];
+                    }
                 }
             }
         }
